@@ -315,6 +315,16 @@ TestRunner:test("systemText: the passage's blocks; the spoiler rule only when pr
     s = PromptWriter.systemText({ spoiler = true })
     TestRunner:assert(has(s, "Show nothing from later in the story than the passage."), "spoiler rule")
 end)
+TestRunner:test("systemText: a person's kind in plain words, not the book's own word or a famous look", function()
+    -- OpenAI's image moderation refused "a white-haired witcher" on a ferry at its output
+    -- stage (categories: other) and drew the same prompt with "a white-haired traveller"
+    for _idx, s in ipairs({ PromptWriter.systemText({}), PromptWriter.systemText({ subject = "entry" }) }) do
+        TestRunner:assert(has(s, "never with a word the book or its world made up"), "no coined kind")
+        TestRunner:assert(has(s, '"a white-haired swordsman", not "a witcher"'), "the example")
+        TestRunner:assert(has(s, "a famous character's signature look"), "no signature look")
+        TestRunner:assert(has(s, "Keep only the features the picture needs."), "only what the picture needs")
+    end
+end)
 TestRunner:test("systemText: the setting from the passage's moment, none invented where none is given", function()
     local s = PromptWriter.systemText({})
     TestRunner:assert(has(s, "Take the setting from the moment of the passage, not from another scene"), "the moment's setting")
